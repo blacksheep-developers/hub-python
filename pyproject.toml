@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "blacksheep-hub"
+version = "1.0.0"
+description = "The Black Sheep Hub API for Python"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "StepStone Realty, LLC" }]
+keywords = ["real estate", "crm", "black sheep hub"]
+classifiers = ["Typing :: Typed"]
+
+[project.urls]
+Documentation = "https://theblacksheephub.com/developers/docs"
+Source = "https://github.com/blacksheep-developers/hub-python"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blacksheep_hub"]
