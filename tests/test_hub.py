@@ -8,6 +8,7 @@ import unittest
 import samples
 from blacksheep_hub import BlackSheepHub, HubError, verify_webhook
 from every import every
+from examples import examples
 
 BASE = os.environ["HUB_TEST_URL"]
 
@@ -31,6 +32,7 @@ class HubTest(unittest.TestCase):
 
     def test_the_code_we_show(self):
         samples.connect()
+        examples(self.hub)
         for show in (samples.read, samples.write, samples.errors, samples.buy):
             show(self.hub)
 

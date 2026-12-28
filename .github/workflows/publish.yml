@@ -1,0 +1,31 @@
+name: Publish
+
+# Started by hand, from main only: a published version can never be replaced. PyPI trusts this
+# file by its name, so no token is stored anywhere.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUB_TEST_URL: http://127.0.0.1:8765/api/developer/v1
+      HUB_API_KEY: bsk_test_full
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - name: Test against the stand-in Hub
+        env: { PYTHONPATH: src }
+        run: |
+          python mock/server.py 8765 &
+          timeout 20 sh -c 'until nc -z 127.0.0.1 8765; do sleep 0.2; done'
+          python -W error tests/test_hub.py
+      - run: pipx run build
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
