@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "blacksheep-hub"
-version = "1.0.0"
+version = "1.1.0"
 description = "The Black Sheep Hub API for Python"
 readme = "README.md"
 license = "MIT"

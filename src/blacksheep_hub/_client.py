@@ -141,6 +141,15 @@ class Deal(TypedDict):
     source: str | None
     probability: int | None
     priority: str | None
+    earnest_money_due_date: str | None
+    option_end_date: str | None
+    inspection_date: str | None
+    title_commitment_due_date: str | None
+    title_objection_due_date: str | None
+    financing_due_date: str | None
+    assignment_due_date: str | None
+    buyer_earnest_money_due_date: str | None
+    dates_done: list[Literal["earnest_money_due_date", "option_end_date", "inspection_date", "title_commitment_due_date", "title_objection_due_date", "financing_due_date", "assignment_due_date", "buyer_earnest_money_due_date"]]
     archived: bool
     created_at: str
     updated_at: str
@@ -265,6 +274,8 @@ class Pipeline(TypedDict):
     name: str
     is_default: bool
     is_shared: bool
+    #: True for the agent's own deals, such as wholesale, not a client's
+    is_own_deals: bool
     stages: list[Stage]
 
 
@@ -723,6 +734,15 @@ class Deals:
             source: str | None = UNSET,
             probability: int | None = UNSET,
             priority: Literal["low", "medium", "high", "urgent"] | None = UNSET,
+            earnest_money_due_date: str | date | None = UNSET,
+            option_end_date: str | date | None = UNSET,
+            inspection_date: str | date | None = UNSET,
+            title_commitment_due_date: str | date | None = UNSET,
+            title_objection_due_date: str | date | None = UNSET,
+            financing_due_date: str | date | None = UNSET,
+            assignment_due_date: str | date | None = UNSET,
+            buyer_earnest_money_due_date: str | date | None = UNSET,
+            dates_done: list[Literal["earnest_money_due_date", "option_end_date", "inspection_date", "title_commitment_due_date", "title_objection_due_date", "financing_due_date", "assignment_due_date", "buyer_earnest_money_due_date"]] | None = UNSET,
             value_cents: int = UNSET,
             idempotency_key: str | None = None) -> Deal:
         """Add a deal. Needs `deals:write`.
@@ -730,8 +750,17 @@ class Deals:
         pipeline_id: Leave out for the agent's default
         stage_id: Leave out for the first stage
         property_state_id: Texas is 51
+        earnest_money_due_date: Earnest money and option fee
+        option_end_date: End of the option period
+        inspection_date: Inspection or walkthrough
+        title_commitment_due_date: Title commitment
+        title_objection_due_date: Title objections
+        financing_due_date: Financing approval
+        assignment_due_date: Assignment signed by
+        buyer_earnest_money_due_date: Your buyer's earnest money
+        dates_done: The dates already met. Replaces the list
         """
-        return cast(Deal, self._http.send("POST", "/deals", body={"description": description, "deal_type": deal_type, "contact_id": contact_id, "pipeline_id": pipeline_id, "stage_id": stage_id, "expected_close_date": expected_close_date, "property_address": property_address, "property_city": property_city, "property_state_id": property_state_id, "property_zip": property_zip, "arv_cents": arv_cents, "asking_price_cents": asking_price_cents, "repair_estimate_cents": repair_estimate_cents, "offer_cash_cents": offer_cash_cents, "source": source, "probability": probability, "priority": priority, "title": title, "value_cents": value_cents}, key=idempotency_key or new_key()))
+        return cast(Deal, self._http.send("POST", "/deals", body={"description": description, "deal_type": deal_type, "contact_id": contact_id, "pipeline_id": pipeline_id, "stage_id": stage_id, "expected_close_date": expected_close_date, "property_address": property_address, "property_city": property_city, "property_state_id": property_state_id, "property_zip": property_zip, "arv_cents": arv_cents, "asking_price_cents": asking_price_cents, "repair_estimate_cents": repair_estimate_cents, "offer_cash_cents": offer_cash_cents, "source": source, "probability": probability, "priority": priority, "earnest_money_due_date": earnest_money_due_date, "option_end_date": option_end_date, "inspection_date": inspection_date, "title_commitment_due_date": title_commitment_due_date, "title_objection_due_date": title_objection_due_date, "financing_due_date": financing_due_date, "assignment_due_date": assignment_due_date, "buyer_earnest_money_due_date": buyer_earnest_money_due_date, "dates_done": dates_done, "title": title, "value_cents": value_cents}, key=idempotency_key or new_key()))
 
     def get(
             self,
@@ -760,6 +789,15 @@ class Deals:
             source: str | None = UNSET,
             probability: int | None = UNSET,
             priority: Literal["low", "medium", "high", "urgent"] | None = UNSET,
+            earnest_money_due_date: str | date | None = UNSET,
+            option_end_date: str | date | None = UNSET,
+            inspection_date: str | date | None = UNSET,
+            title_commitment_due_date: str | date | None = UNSET,
+            title_objection_due_date: str | date | None = UNSET,
+            financing_due_date: str | date | None = UNSET,
+            assignment_due_date: str | date | None = UNSET,
+            buyer_earnest_money_due_date: str | date | None = UNSET,
+            dates_done: list[Literal["earnest_money_due_date", "option_end_date", "inspection_date", "title_commitment_due_date", "title_objection_due_date", "financing_due_date", "assignment_due_date", "buyer_earnest_money_due_date"]] | None = UNSET,
             title: str | None = UNSET,
             value_cents: int | None = UNSET) -> Deal:
         """Change or move a deal. Needs `deals:write`.
@@ -767,8 +805,17 @@ class Deals:
         pipeline_id: Leave out for the agent's default
         stage_id: Leave out for the first stage
         property_state_id: Texas is 51
+        earnest_money_due_date: Earnest money and option fee
+        option_end_date: End of the option period
+        inspection_date: Inspection or walkthrough
+        title_commitment_due_date: Title commitment
+        title_objection_due_date: Title objections
+        financing_due_date: Financing approval
+        assignment_due_date: Assignment signed by
+        buyer_earnest_money_due_date: Your buyer's earnest money
+        dates_done: The dates already met. Replaces the list
         """
-        return cast(Deal, self._http.send("PATCH", f"/deals/{part(deal_id)}", body={"description": description, "deal_type": deal_type, "contact_id": contact_id, "pipeline_id": pipeline_id, "stage_id": stage_id, "expected_close_date": expected_close_date, "property_address": property_address, "property_city": property_city, "property_state_id": property_state_id, "property_zip": property_zip, "arv_cents": arv_cents, "asking_price_cents": asking_price_cents, "repair_estimate_cents": repair_estimate_cents, "offer_cash_cents": offer_cash_cents, "source": source, "probability": probability, "priority": priority, "title": title, "value_cents": value_cents}))
+        return cast(Deal, self._http.send("PATCH", f"/deals/{part(deal_id)}", body={"description": description, "deal_type": deal_type, "contact_id": contact_id, "pipeline_id": pipeline_id, "stage_id": stage_id, "expected_close_date": expected_close_date, "property_address": property_address, "property_city": property_city, "property_state_id": property_state_id, "property_zip": property_zip, "arv_cents": arv_cents, "asking_price_cents": asking_price_cents, "repair_estimate_cents": repair_estimate_cents, "offer_cash_cents": offer_cash_cents, "source": source, "probability": probability, "priority": priority, "earnest_money_due_date": earnest_money_due_date, "option_end_date": option_end_date, "inspection_date": inspection_date, "title_commitment_due_date": title_commitment_due_date, "title_objection_due_date": title_objection_due_date, "financing_due_date": financing_due_date, "assignment_due_date": assignment_due_date, "buyer_earnest_money_due_date": buyer_earnest_money_due_date, "dates_done": dates_done, "title": title, "value_cents": value_cents}))
 
     def delete(
             self,
