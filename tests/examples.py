@@ -108,6 +108,17 @@ def examples(hub: BlackSheepHub) -> None:
         print(contact["id"], contact["first_name"])
     order = hub.lists.buy(7, max_leads=10, idempotency_key="order-1042")
     print(order["bought"], order["cost_cents"])
+    analysis = hub.homes.analyze_deal(
+        address="100 Sample St, Austin, TX 78701",
+        price_cents=17000000,
+        arv_cents=41000000,
+    )
+    print(analysis["best_plan"], analysis["condition"])
+    record = hub.homes.get_property_record(
+        address="100 Sample St, Austin, TX 78701",
+        zip="78701",
+    )
+    print(record["owner_name"], record["year_built"])
     me = hub.account.me()
     print(me["app"], me["mode"])
     profile = hub.account.profile()

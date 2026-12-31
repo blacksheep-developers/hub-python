@@ -155,6 +155,24 @@ class Deal(TypedDict):
     updated_at: str
 
 
+class DealAnalysis(TypedDict):
+    address: str
+    condition: Literal["A", "B", "C", "D", "F"]
+    #: Worth fixed up
+    arv: Estimate | None
+    #: Worth today
+    as_is: Estimate | None
+    #: Rent a month
+    rent: Estimate | None
+    repairs: Repairs
+    best_plan: Literal["wholesale", "flip", "rental", "wrap"] | None
+    plans: list[PlanResult]
+    #: What to send for a fuller answer
+    missing: list[str]
+    #: Words to show a person beside the figures
+    notes: list[str]
+
+
 class DealPage(TypedDict):
     data: list[Deal]
     next_cursor: str | None
@@ -175,6 +193,16 @@ class Delivery(TypedDict):
 class DeliveryPage(TypedDict):
     data: list[Delivery]
     next_cursor: str | None
+
+
+class Estimate(TypedDict):
+    cents: int
+    low_cents: int | None
+    high_cents: int | None
+    #: sales: homes sold or leased nearby. county: the county's value. hud: HUD's fair rent. investor_rule: what a cash investor would pay. sent: your own.
+    basis: Literal["sales", "county", "hud", "investor_rule", "sent"]
+    #: How many sales or leases, when basis is sales
+    based_on: int | None
 
 
 class Event(TypedDict):
@@ -284,6 +312,25 @@ class PipelineList(TypedDict):
     next_cursor: str | None
 
 
+class PlanResult(TypedDict):
+    plan: Literal["wholesale", "flip", "rental", "wrap"]
+    #: Against the agent's own targets
+    grade: Literal["A", "B", "C", "D", "F"] | None
+    #: After every cost, over the whole plan: for a rental, the years it is kept
+    profit_cents: int | None
+    #: Cash each month, for a rental or a wrap
+    monthly_cents: int | None
+    cash_needed_cents: int | None
+    #: A year's cash on the cash left in
+    cash_on_cash_pct: float | None
+    #: How long the plan runs
+    months: int | None
+    #: The most to pay and still meet the agent's targets
+    max_price_cents: int | None
+    #: What is missing, when there is no result
+    why_not: str | None
+
+
 class Profile(TypedDict):
     id: int
     first_name: str
@@ -295,6 +342,28 @@ class Profile(TypedDict):
     license_number: str
     bio: str
     photo_url: str | None
+
+
+class PropertyRecord(TypedDict):
+    county: str
+    address: str
+    city: str | None
+    zip: str | None
+    owner_name: str | None
+    #: The county hides this owner
+    confidential: bool
+    mailing_address: str | None
+    mailing_city: str | None
+    mailing_state: str | None
+    mailing_zip: str | None
+    year_built: int | None
+    living_sqft: int | None
+    land_acres: float | None
+    #: The county's value
+    market_value_cents: int | None
+    tax_year: int | None
+    #: When the county's file is from
+    as_of: str | None
 
 
 class Purchase(TypedDict):
@@ -323,6 +392,14 @@ class Reminder(TypedDict):
 class ReminderPage(TypedDict):
     data: list[Reminder]
     next_cursor: str | None
+
+
+class Repairs(TypedDict):
+    #: To make it like new
+    full_cents: int | None
+    #: To make it ready to rent
+    rent_ready_cents: int | None
+    basis: Literal["estimate", "sent"]
 
 
 class Stage(TypedDict):
@@ -992,6 +1069,49 @@ class Lists:
         return cast(LeadListPage, self._http.send("GET", "/lists"))
 
 
+class Homes:
+    def __init__(self, http: Http) -> None:
+        self._http = http
+
+    def analyze_deal(
+            self,
+            *,
+            address: str,
+            price_cents: int | None = UNSET,
+            repairs_cents: int | None = UNSET,
+            arv_cents: int | None = UNSET,
+            as_is_cents: int | None = UNSET,
+            rent_cents: int | None = UNSET,
+            condition: Literal["A", "B", "C", "D", "F"] | None = UNSET,
+            beds: int | None = UNSET,
+            baths: float | None = UNSET,
+            sqft: int | None = UNSET,
+            year_built: int | None = UNSET) -> DealAnalysis:
+        """Analyze a deal. Needs `analysis:read`.
+
+        address: Street, city and ZIP code: 100 Sample St, Austin, TX 78701
+        price_cents: What you would pay for it
+        repairs_cents: Repairs to make it like new, before any cushion. The agent's cushion, 10% unless they changed it, is added.
+        arv_cents: Worth fixed up
+        as_is_cents: Worth today
+        rent_cents: Rent a month
+        condition: A is like new, C needs cosmetic work, F is a gut job
+        """
+        return cast(DealAnalysis, self._http.send("POST", "/deal-analysis", body={"address": address, "price_cents": price_cents, "repairs_cents": repairs_cents, "arv_cents": arv_cents, "as_is_cents": as_is_cents, "rent_cents": rent_cents, "condition": condition, "beds": beds, "baths": baths, "sqft": sqft, "year_built": year_built}))
+
+    def get_property_record(
+            self,
+            *,
+            address: str,
+            zip: str) -> PropertyRecord:
+        """Look up a county property record. Needs `property:read`.
+
+        address: The street address, with any unit: 100 Sample St
+        zip: Its five digit ZIP code
+        """
+        return cast(PropertyRecord, self._http.send("POST", "/property-record", body={"address": address, "zip": zip}))
+
+
 class Transactions:
     def __init__(self, http: Http) -> None:
         self._http = http
@@ -1111,6 +1231,7 @@ class BlackSheepHub:
         self.appointments = Appointments(http)
         self.campaigns = Campaigns(http)
         self.lists = Lists(http)
+        self.homes = Homes(http)
         self.transactions = Transactions(http)
         self.events = Events(http)
         self.classes = Classes(http)
