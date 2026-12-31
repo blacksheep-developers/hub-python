@@ -18,6 +18,8 @@ def examples(hub: BlackSheepHub) -> None:
     contact = hub.contacts.update(4021, last_name="Garcia")
     print(contact["id"], contact["first_name"])
     hub.contacts.delete(4021)
+    contact = hub.contacts.merge(4021, duplicate_id=4022)
+    print(contact["id"], contact["first_name"])
     for group in hub.groups.list()["data"]:
         print(group["id"], group["name"])
     group = hub.groups.create(name="Spring sellers", description="Ask about the roof")
@@ -33,6 +35,16 @@ def examples(hub: BlackSheepHub) -> None:
     note = hub.notes.create(4021, text="Left a voicemail", pinned=False)
     print(note["id"], note["text"])
     # all reads every page. list reads one.
+    for message in hub.messages.all(4021):
+        print(message["id"], message["text"])
+    message = hub.messages.send(
+        4021,
+        channel="text",
+        text="Is Thursday at 2 still good?",
+        idempotency_key="order-1042",
+    )
+    print(message["id"], message["text"])
+    # all reads every page. list reads one.
     for task in hub.tasks.all():
         print(task["id"], task["title"])
     task = hub.tasks.create(
@@ -41,6 +53,8 @@ def examples(hub: BlackSheepHub) -> None:
         due_date="2027-03-04",
     )
     print(task["id"], task["title"])
+    for person in hub.tasks.people()["data"]:
+        print(person["id"], person["name"])
     task = hub.tasks.get(7)
     print(task["id"], task["title"])
     task = hub.tasks.update(7, description="Ask about the roof")
@@ -130,6 +144,15 @@ def examples(hub: BlackSheepHub) -> None:
         print(hub_event["id"], hub_event["title"])
     for ce_class in hub.classes.list()["data"]:
         print(ce_class["id"], ce_class["name"])
+    report = hub.reports.kpis()
+    print(report["from_month"], report["to_month"])
+    for row in hub.reports.marketing()["data"]:
+        print(row["name"], row["profit_cents"])
+    # mail_campaigns_all reads every page. mail_campaigns reads one.
+    for mail_campaign in hub.reports.mail_campaigns_all():
+        print(mail_campaign["name"], mail_campaign["responses"])
+    mail_campaign = hub.reports.mail_campaign(7)
+    print(mail_campaign["name"], mail_campaign["responses"])
     for webhook in hub.webhooks.list()["data"]:
         print(webhook["id"], webhook["status"])
     webhook = hub.webhooks.create(
